@@ -1,0 +1,56 @@
+/* profile — section-specific keyframes and utilities live here. */
+
+/*
+ * Value roll (unit toggle, copy confirmation): two readings share one grid
+ * cell inside a mask. The outgoing one leaves upward, the incoming one rises
+ * from below. `data-rolled` is only set after the first interaction, so
+ * nothing animates on load.
+ */
+@layer components {
+  .profile-roll {
+    display: grid;
+  }
+
+  .profile-roll > * {
+    grid-area: 1 / 1;
+  }
+
+  .profile-roll > [data-state="inactive"] {
+    visibility: hidden;
+    transform: translateY(-120%);
+  }
+
+  .profile-roll[data-rolled] > [data-state="active"] {
+    animation: profile-roll-in 350ms var(--ease-turn) both;
+  }
+
+  .profile-roll[data-rolled] > [data-state="inactive"] {
+    animation: profile-roll-out 350ms var(--ease-turn) both;
+  }
+
+  @keyframes profile-roll-in {
+    from {
+      transform: translateY(120%);
+    }
+    to {
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes profile-roll-out {
+    from {
+      visibility: visible;
+      transform: translateY(0);
+    }
+    to {
+      visibility: hidden;
+      transform: translateY(-120%);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .profile-roll[data-rolled] > * {
+      animation: none;
+    }
+  }
+}

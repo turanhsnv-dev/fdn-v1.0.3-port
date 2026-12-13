@@ -1,0 +1,32 @@
+/* collabs — the vellum band: list ⇄ card focus on desktop. */
+
+@layer components {
+  /*
+   * Mouse only: pointing at an artist dims the other looks, and pointing at a
+   * look dims the other artists. Row n and card n belong together.
+   */
+  @media (width >= 64rem) and (hover: hover) and (pointer: fine) {
+    .collabs-artists > li,
+    .collabs-cards li {
+      transition: opacity 0.35s var(--ease-editorial);
+    }
+
+    .collabs-band:has(.collabs-artists > li:nth-child(1):hover) .collabs-cards li:not(:nth-child(1)),
+    .collabs-band:has(.collabs-artists > li:nth-child(2):hover) .collabs-cards li:not(:nth-child(2)),
+    .collabs-band:has(.collabs-artists > li:nth-child(3):hover) .collabs-cards li:not(:nth-child(3)),
+    .collabs-band:has(.collabs-artists > li:nth-child(4):hover) .collabs-cards li:not(:nth-child(4)),
+    .collabs-band:has(.collabs-cards li:nth-child(1):hover) .collabs-artists > li:not(:nth-child(1)),
+    .collabs-band:has(.collabs-cards li:nth-child(2):hover) .collabs-artists > li:not(:nth-child(2)),
+    .collabs-band:has(.collabs-cards li:nth-child(3):hover) .collabs-artists > li:not(:nth-child(3)),
+    .collabs-band:has(.collabs-cards li:nth-child(4):hover) .collabs-artists > li:not(:nth-child(4)) {
+      opacity: 0.6;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .collabs-artists > li,
+    .collabs-cards li {
+      transition: none;
+    }
+  }
+}

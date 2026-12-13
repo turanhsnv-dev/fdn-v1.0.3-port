@@ -1,0 +1,27 @@
+/* digitals — the registration mark on the flat placeholder frames. */
+
+@layer components {
+  /* A ring with a cross through it, dead centre: "the subject goes here". */
+  .digitals-crosshair {
+    --mark: color-mix(in oklab, var(--page-fg) 55%, transparent);
+
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 2.75rem;
+    height: 2.75rem;
+    translate: -50% -50%;
+    pointer-events: none;
+    background:
+      linear-gradient(var(--mark), var(--mark)) center / 1px 100% no-repeat,
+      linear-gradient(var(--mark), var(--mark)) center / 100% 1px no-repeat;
+  }
+
+  .digitals-crosshair::before {
+    content: "";
+    position: absolute;
+    inset: 28%;
+    border: 1px solid var(--mark);
+    border-radius: 50%;
+  }
+}

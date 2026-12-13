@@ -1,26 +1,486 @@
 @import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+/* Section-specific keyframes and utilities (one file per section). */
+@import "../styles/chrome.css";
+@import "../styles/hero.css";
+@import "../styles/marquee.css";
+@import "../styles/work.css";
+@import "../styles/collabs.css";
+@import "../styles/profile.css";
+@import "../styles/lookbook.css";
+@import "../styles/digitals.css";
+@import "../styles/services.css";
+@import "../styles/contact.css";
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+@custom-variant dark (&:is(.dark *));
+/* Devices with a real hover-capable pointer (mouse / trackpad). */
+@custom-variant fine (@media (hover: hover) and (pointer: fine));
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+/* ───────────────────────── Design tokens ───────────────────────── */
+
+@theme {
+  /* Palette — "Nüsxə": warm paper, ink and a single drop of oxblood. */
+  --color-paper: #f4efe6;
+  --color-vellum: #e9e0d2;
+  --color-bone: #fbf8f2;
+  --color-ink: #1c1613;
+  --color-taupe: #6b5f55;
+  --color-oxblood: #6e1423;
+  --color-darkroom: #14100e;
+  --color-ash: #a99d90;
+  --color-rouge: #c23a4e;
+  --color-blush: #e6cfc9;
+
+  /* Type scale (fluid). */
+  --text-display: clamp(3.25rem, 11vw, 11rem);
+  --text-display--line-height: 0.95;
+  --text-display--letter-spacing: -0.03em;
+  --text-h1: clamp(2.5rem, 7vw, 6rem);
+  --text-h1--line-height: 1;
+  --text-h1--letter-spacing: -0.02em;
+  --text-h2: clamp(1.75rem, 3.6vw, 3rem);
+  --text-h2--line-height: 1.08;
+  --text-h2--letter-spacing: -0.01em;
+  --text-lede: clamp(1.25rem, 2vw, 1.75rem);
+  --text-lede--line-height: 1.3;
+  --text-body: clamp(1rem, 0.95rem + 0.25vw, 1.125rem);
+  --text-body--line-height: 1.6;
+  --text-label: clamp(0.6875rem, 0.65rem + 0.15vw, 0.75rem);
+  --text-label--line-height: 1.4;
+  --text-label--letter-spacing: 0.08em;
+
+  /* Motion — two curves only. No springs, no bounce. */
+  --ease-editorial: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-turn: cubic-bezier(0.65, 0, 0.35, 1);
+
+  --animate-plate-drift: plate-drift 24s var(--ease-turn) infinite alternate;
+
+  @keyframes plate-drift {
+    from {
+      transform: translate3d(-3%, 2%, 0) scale(1.04);
+    }
+    to {
+      transform: translate3d(4%, -3%, 0) scale(1.14);
+    }
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@theme inline {
+  --font-display: var(--font-playfair), "Times New Roman", serif;
+  --font-sans: var(--font-hanken), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, "SF Mono", monospace;
+  --font-heading: var(--font-playfair), "Times New Roman", serif;
+
+  /*
+   * Surface-aware colours. They resolve against the nearest surface
+   * (page act or [data-surface]), so one component works on paper,
+   * in the darkroom and on the oxblood back cover.
+   */
+  --color-page: var(--page-bg);
+  --color-fg: var(--page-fg);
+  --color-soft: var(--page-soft);
+  --color-dot: var(--page-dot);
+  --color-rule: color-mix(in oklab, var(--page-fg) 14%, transparent);
+  --color-rule-strong: color-mix(in oklab, var(--page-fg) 55%, transparent);
+
+  /* shadcn/ui semantic tokens, mapped onto the palette below. */
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+/* Registered so the page can cross-fade between acts (paper ⇄ darkroom). */
+@property --page-bg {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #f4efe6;
+}
+@property --page-fg {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #1c1613;
+}
+@property --page-soft {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #6b5f55;
+}
+@property --page-dot {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #6e1423;
+}
+
+:root {
+  --page-bg: #f4efe6;
+  --page-fg: #1c1613;
+  --page-soft: #6b5f55;
+  --page-dot: #6e1423;
+
+  --background: #f4efe6;
+  --foreground: #1c1613;
+  --card: #fbf8f2;
+  --card-foreground: #1c1613;
+  --popover: #fbf8f2;
+  --popover-foreground: #1c1613;
+  --primary: #1c1613;
+  --primary-foreground: #f4efe6;
+  --secondary: #e9e0d2;
+  --secondary-foreground: #1c1613;
+  --muted: #e9e0d2;
+  --muted-foreground: #6b5f55;
+  --accent: #e9e0d2;
+  --accent-foreground: #1c1613;
+  --destructive: #a3261a;
+  --border: #d6d1c8;
+  --input: #7d7872;
+  --ring: #6e1423;
+  --radius: 0.25rem;
+
+  /* Film grain: one tiny tile, rasterised once. Ink for light surfaces, ivory for dark. */
+  --grain-ink: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .11 0 0 0 0 .09 0 0 0 0 .07 0 0 0 1.1 -.2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --grain-light: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .96 0 0 0 0 .94 0 0 0 0 .9 0 0 0 1.1 -.2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Acts and surfaces. `body[data-act]` is set on scroll; `[data-surface]` is a fixed panel. */
+body[data-act="darkroom"],
+[data-surface="darkroom"] {
+  --page-bg: #14100e;
+  --page-fg: #f4efe6;
+  --page-soft: #a99d90;
+  --page-dot: #c23a4e;
+}
+[data-surface="paper"] {
+  --page-bg: #f4efe6;
+  --page-fg: #1c1613;
+  --page-soft: #6b5f55;
+  --page-dot: #6e1423;
+}
+[data-surface="vellum"] {
+  --page-bg: #e9e0d2;
+  --page-fg: #1c1613;
+  --page-soft: #645950;
+  --page-dot: #6e1423;
+}
+[data-surface="bone"] {
+  --page-bg: #fbf8f2;
+  --page-fg: #1c1613;
+  --page-soft: #6b5f55;
+  --page-dot: #6e1423;
+}
+[data-surface="oxblood"] {
+  --page-bg: #6e1423;
+  --page-fg: #f4efe6;
+  --page-soft: #e6cfc9;
+  --page-dot: #f4efe6;
+}
+
+/* ───────────────────────── Base ───────────────────────── */
+
+@layer base {
+  * {
+    @apply border-rule;
+  }
+
+  html {
+    @apply font-sans antialiased;
+    font-optical-sizing: auto;
+    /* Playfair defaults to old-style figures ("o1"); the site uses lining ones. */
+    font-feature-settings: "lnum" 1;
+    text-rendering: optimizeLegibility;
+    -webkit-tap-highlight-color: transparent;
+    scroll-padding-top: 5rem;
+  }
+
+  /* A fixed panel paints its own surface; utilities can still override it. */
+  [data-surface] {
+    background-color: var(--page-bg);
+    color: var(--page-fg);
+  }
+
+  body {
+    @apply text-body;
+    background-color: var(--page-bg);
+    color: var(--page-fg);
+    transition:
+      --page-bg 0.7s var(--ease-turn),
+      --page-fg 0.7s var(--ease-turn),
+      --page-soft 0.7s var(--ease-turn),
+      --page-dot 0.7s var(--ease-turn);
+  }
+
+  /* Paper grain over the whole page: a plain alpha layer, no blend mode. */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    pointer-events: none;
+    background-image: var(--grain-ink);
+    background-size: 160px 160px;
+    opacity: 0.07;
+  }
+
+  ::selection {
+    background-color: var(--color-oxblood);
+    color: var(--color-paper);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--page-dot);
+    outline-offset: 3px;
+  }
+
+  em {
+    font-style: italic;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    body {
+      transition: none;
+    }
+  }
+}
+
+/* ───────────────────────── Layout utilities ───────────────────────── */
+
+/* Page container: 1440px max, fluid side margins. */
+@utility shell {
+  width: 100%;
+  max-width: 90rem;
+  margin-inline: auto;
+  padding-inline: clamp(1.25rem, 4vw, 4rem);
+}
+
+/* 12-column editorial grid (4 columns on phones). */
+@utility grid-editorial {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  column-gap: 0.75rem;
+
+  @media (width >= 48rem) {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: 1.5rem;
+  }
+}
+
+/* Vertical rhythm between sections. */
+@utility section-y {
+  padding-block: clamp(5rem, 12vw, 11rem);
+}
+
+/*
+ * Mask for text that rises into view. The padding keeps Azerbaijani
+ * diacritics (İ Ö Ü Ş Ç Ğ) and descenders from being clipped.
+ */
+@utility text-mask {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+  padding-block: 0.14em;
+  margin-block: -0.14em;
+  padding-inline: 0.06em;
+  margin-inline: -0.06em;
+}
+
+/* ───────────────────────── Placeholder plates ───────────────────────── */
+
+@layer components {
+  .plate {
+    --plate-base: #e9e0d2;
+    --plate-a: rgb(217 203 184 / 0.9);
+    --plate-b: rgb(107 95 85 / 0.3);
+    --plate-c: rgb(251 248 242 / 0.9);
+    --plate-ink: rgb(28 22 19 / 0.08);
+    --plate-grain: var(--grain-ink);
+    --plate-grain-blend: multiply;
+    --gx: 55%;
+    --gy: 52%;
+
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    container-type: size;
+    background-color: var(--plate-base);
+  }
+
+  .plate[data-tone="amber"] {
+    --plate-base: #e7d6bf;
+    --plate-a: rgb(196 138 69 / 0.85);
+    --plate-b: rgb(110 20 35 / 0.6);
+    --plate-c: rgb(251 244 230 / 0.95);
+    --plate-ink: rgb(110 20 35 / 0.2);
+  }
+  .plate[data-tone="rose"] {
+    --plate-base: #ead9cf;
+    --plate-a: rgb(201 162 143 / 0.95);
+    --plate-b: rgb(183 122 116 / 0.75);
+    --plate-c: rgb(251 244 238 / 0.95);
+    --plate-ink: rgb(150 88 84 / 0.24);
+  }
+  .plate[data-tone="slate"] {
+    --plate-base: #e6e2da;
+    --plate-a: rgb(47 62 85 / 0.6);
+    --plate-b: rgb(120 138 163 / 0.5);
+    --plate-c: rgb(251 248 242 / 0.95);
+    --plate-ink: rgb(47 62 85 / 0.2);
+  }
+  .plate[data-tone="olive"] {
+    --plate-base: #e6dbc8;
+    --plate-a: rgb(216 195 165 / 0.95);
+    --plate-b: rgb(138 132 99 / 0.7);
+    --plate-c: rgb(251 248 240 / 0.95);
+    --plate-ink: rgb(106 100 70 / 0.24);
+  }
+  .plate[data-tone="darkroom"] {
+    --plate-base: #1b1512;
+    --plate-a: rgb(196 138 69 / 0.5);
+    --plate-b: rgb(194 58 78 / 0.42);
+    --plate-c: rgb(244 239 230 / 0.1);
+    --plate-ink: rgb(244 239 230 / 0.07);
+    --plate-grain: var(--grain-light);
+    --plate-grain-blend: soft-light;
+  }
+  /* Wall: a plain warm studio wall, light from the upper left — the cover photo's stand-in. */
+  .plate[data-tone="wall"] {
+    --plate-base: #e4d5c2;
+    --plate-a: rgb(196 166 134 / 0.7);
+    --plate-b: rgb(124 100 84 / 0.5);
+    --plate-c: rgb(252 246 238 / 0.95);
+    --plate-ink: transparent;
+  }
+  /* "Raw" = digitals: deliberately flat, no glamour light. */
+  .plate[data-tone="raw"] {
+    --plate-base: #e9e0d2;
+    --plate-ink: rgb(28 22 19 / 0.06);
+  }
+
+  .plate[data-crop="1"] {
+    --gx: 22%;
+    --gy: 60%;
+  }
+  .plate[data-crop="2"] {
+    --gx: 80%;
+    --gy: 42%;
+  }
+  .plate[data-crop="3"] {
+    --gx: 44%;
+    --gy: 22%;
+  }
+  .plate[data-crop="4"] {
+    --gx: 66%;
+    --gy: 84%;
+  }
+
+  /* Pools of light, as if through glass. Gradients only — no blur filter. */
+  .plate__light {
+    position: absolute;
+    inset: -22%;
+    z-index: -2;
+    background:
+      radial-gradient(38% 42% at 28% 30%, var(--plate-c) 0%, transparent 72%),
+      radial-gradient(46% 50% at 74% 72%, var(--plate-b) 0%, transparent 70%),
+      radial-gradient(52% 48% at 36% 78%, var(--plate-a) 0%, transparent 72%),
+      radial-gradient(30% 34% at 82% 18%, var(--plate-a) 0%, transparent 70%);
+    will-change: transform;
+  }
+  .plate[data-tone="raw"] .plate__light {
+    display: none;
+  }
+  .plate[data-drift] .plate__light {
+    animation: var(--animate-plate-drift);
+  }
+
+  /* A giant cropped italic letterform, one tone darker than the plate. */
+  .plate__glyph {
+    position: absolute;
+    left: var(--gx);
+    top: var(--gy);
+    z-index: -1;
+    transform: translate(-50%, -50%);
+    font-family: var(--font-display);
+    font-style: italic;
+    font-weight: 400;
+    font-size: max(118cqh, 96cqw);
+    line-height: 1;
+    color: var(--plate-ink);
+    user-select: none;
+    white-space: nowrap;
+  }
+
+  .plate::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: var(--plate-grain);
+    background-size: 160px 160px;
+    mix-blend-mode: var(--plate-grain-blend);
+    opacity: 0.55;
+    pointer-events: none;
+  }
+
+  /* Print crop marks: four small L-shapes just outside a frame's corners. */
+  .crop-mark {
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    pointer-events: none;
+    border-color: var(--color-rule-strong);
+    border-style: solid;
+    border-width: 0;
+  }
+  .crop-mark[data-corner="tl"] {
+    top: -16px;
+    left: -16px;
+    border-right-width: 1px;
+    border-bottom-width: 1px;
+  }
+  .crop-mark[data-corner="tr"] {
+    top: -16px;
+    right: -16px;
+    border-left-width: 1px;
+    border-bottom-width: 1px;
+  }
+  .crop-mark[data-corner="bl"] {
+    bottom: -16px;
+    left: -16px;
+    border-right-width: 1px;
+    border-top-width: 1px;
+  }
+  .crop-mark[data-corner="br"] {
+    bottom: -16px;
+    right: -16px;
+    border-left-width: 1px;
+    border-top-width: 1px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .plate[data-drift] .plate__light {
+      animation: none;
+    }
+  }
 }

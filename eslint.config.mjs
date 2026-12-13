@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Vendored shadcn/ui primitives are kept as generated.
+    "src/components/ui/**",
   ]),
 ]);
 

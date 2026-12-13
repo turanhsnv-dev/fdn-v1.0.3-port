@@ -1,0 +1,65 @@
+/* services — section-specific keyframes and utilities live here. */
+
+@layer components {
+  /*
+   * Pointer-following plate of the services index. Decorative: it exists only
+   * for a hover-capable mouse with motion allowed. JS moves the outer box with
+   * `transform`; the inner frame unmasks like every other plate on the site.
+   */
+  .service-follower {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 0;
+    width: 15rem;
+    aspect-ratio: 4 / 5;
+    /* Hangs to the right of the pointer, vertically centred on it. */
+    margin: -9.375rem 0 0 2.5rem;
+    pointer-events: none;
+    will-change: transform;
+  }
+
+  .service-follower__frame {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    opacity: 0;
+    clip-path: inset(100% 0 0 0);
+    transition:
+      clip-path 0.45s var(--ease-turn),
+      opacity 0.2s linear 0.25s;
+  }
+
+  .service-follower[data-visible] .service-follower__frame {
+    opacity: 1;
+    clip-path: inset(0 0 0 0);
+    transition:
+      clip-path 0.7s var(--ease-editorial),
+      opacity 0.2s linear;
+  }
+
+  .service-follower__plate {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity 0.35s var(--ease-turn);
+  }
+
+  .service-follower__plate[data-active] {
+    opacity: 1;
+  }
+
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .service-follower {
+      display: block;
+    }
+  }
+
+  /* The shared accordion animates height; open and close instantly instead. */
+  @media (prefers-reduced-motion: reduce) {
+    .service-accordion [data-slot="accordion-content"] {
+      animation: none;
+    }
+  }
+}

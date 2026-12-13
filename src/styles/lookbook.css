@@ -1,0 +1,101 @@
+/* lookbook — frame hover / parallax, and the shared gallery lightbox. */
+
+@layer components {
+  /* ── Frames ── */
+
+  .lookbook-frame__media {
+    transition: scale 0.9s var(--ease-editorial);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .lookbook-frame button:hover .lookbook-frame__media,
+    .lookbook-frame button:focus-visible .lookbook-frame__media {
+      scale: 1.03;
+    }
+  }
+
+  /*
+   * Desktop only: the picture drifts ~7% inside its frame as it crosses the
+   * viewport. The timeline is named on the frame because the reveal's clip
+   * wrapper (overflow: hidden) would otherwise become the scroller for view().
+   */
+  @supports (animation-timeline: view()) {
+    @media (width >= 64rem) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+      .lookbook-frame {
+        view-timeline: --lookbook-frame block;
+      }
+      .lookbook-frame__media {
+        scale: 1.1;
+        animation: lookbook-parallax linear both;
+        animation-timeline: --lookbook-frame;
+      }
+      .lookbook-frame button:hover .lookbook-frame__media,
+      .lookbook-frame button:focus-visible .lookbook-frame__media {
+        scale: 1.13;
+      }
+    }
+  }
+
+  /* ── Gallery lightbox (used by the lookbook and the digitals) ── */
+
+  .gallery-overlay[data-state="open"],
+  .gallery-panel[data-state="open"] .gallery-chrome {
+    animation: gallery-in 0.35s var(--ease-turn) both;
+  }
+  .gallery-panel[data-state="open"] .gallery-chrome {
+    animation-delay: 0.2s;
+  }
+  /* The frame opens like a shutter. */
+  .gallery-panel[data-state="open"] .gallery-stage {
+    animation: gallery-shutter 0.6s var(--ease-turn) both;
+  }
+  .gallery-overlay[data-state="closed"],
+  .gallery-panel[data-state="closed"] {
+    animation: gallery-out 0.2s var(--ease-turn) both;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .lookbook-frame__media {
+      transition: none;
+    }
+    .gallery-overlay[data-state="open"],
+    .gallery-panel[data-state="open"] .gallery-chrome,
+    .gallery-panel[data-state="open"] .gallery-stage {
+      animation: gallery-in 0.15s linear both;
+    }
+    .gallery-overlay[data-state="closed"],
+    .gallery-panel[data-state="closed"] {
+      animation: gallery-out 0.15s linear both;
+    }
+  }
+}
+
+@keyframes lookbook-parallax {
+  from {
+    translate: 0 -3.5%;
+  }
+  to {
+    translate: 0 3.5%;
+  }
+}
+
+@keyframes gallery-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes gallery-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes gallery-shutter {
+  from {
+    clip-path: inset(50% 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}

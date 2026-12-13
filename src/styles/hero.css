@@ -1,0 +1,269 @@
+/*
+ * Cover (hero).
+ *
+ * A dark cover: the photo on the right, ink running over its left edge, and the
+ * headline in ivory on that darkness. On large screens the photo holds the
+ * right 70% of the cover and three gradients grade it (left for the text, top
+ * for the masthead, bottom for the fields row). On phones the photo sits above
+ * the text and fades down into the same ink.
+ *
+ * The cover takes its colours from the dark stage it stands on (see
+ * `page.tsx`): `--page-bg` is the ink the gradients fade into.
+ *
+ * The intro is CSS keyframes only: it starts with the first paint and never
+ * waits on JavaScript, fonts or images. Every element's own style is its end
+ * state; the keyframes only describe where it comes from.
+ */
+
+@layer components {
+  .cover {
+    /* Room for the fixed masthead (it grows to 72px at the `md` breakpoint). */
+    --cover-masthead: 3.5rem;
+    /* Never taller than a large monitor, so a tall window does not stretch the cover. */
+    --cover-h: min(100svh, 70rem);
+    --cover-px: clamp(1.25rem, 4vw, 4rem);
+    /* Height of the fields row along the bottom edge (large screens). */
+    --cover-fields: 4.25rem;
+
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto;
+    min-height: var(--cover-h);
+    padding-top: var(--cover-masthead);
+    padding-bottom: max(1.5rem, env(safe-area-inset-bottom));
+  }
+
+  @media (width >= 48rem) {
+    .cover {
+      --cover-masthead: 4.5rem;
+    }
+  }
+
+  /* Phones: the photo takes the free height and fades out into the ink below. */
+  .cover__photo {
+    position: relative;
+    min-height: 15rem;
+    margin-bottom: -2.5rem;
+    mask-image: linear-gradient(to bottom, #000 58%, transparent);
+  }
+
+  .cover-photo__in {
+    position: absolute;
+    inset: 0;
+  }
+
+  /* A shade under the masthead, a light grade overall, deepening towards the text. */
+  .cover__veil {
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(to bottom, rgb(20 16 14 / 0.7) 0%, rgb(20 16 14 / 0) 5rem),
+      linear-gradient(
+        to bottom,
+        rgb(20 16 14 / 0.1) 0%,
+        rgb(20 16 14 / 0.1) 45%,
+        rgb(20 16 14 / 0.55) 100%
+      );
+  }
+
+  .cover__side,
+  .cover__fields {
+    display: none;
+  }
+
+  .cover__grid {
+    position: relative;
+    z-index: 1;
+    padding-top: 0.25rem;
+  }
+
+  /* ── Text ── */
+
+  .cover-eyebrow {
+    margin-bottom: 1.25rem;
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+  }
+
+  .cover-headline {
+    font-family: var(--font-display);
+    font-size: clamp(2.5rem, 12vw, 4.75rem);
+    font-weight: 400;
+    line-height: 0.95;
+    letter-spacing: -0.01em;
+    text-transform: uppercase;
+  }
+
+  .cover__subline {
+    margin-top: 1.25rem;
+  }
+
+  /* ── Large screens: full-width photo behind everything, text centred on the left ── */
+  @media (width >= 64rem) {
+    .cover {
+      display: block;
+      padding: 0;
+    }
+
+    /* The photo band runs from the top of the cover to the fields row, fading into the ink under the masthead and at its foot. */
+    .cover__photo {
+      position: absolute;
+      inset: 0 0 var(--cover-fields) 0;
+      z-index: -1;
+      min-height: 0;
+      margin: 0;
+      overflow: hidden;
+      mask-image: linear-gradient(to bottom, transparent, #000 var(--cover-masthead), #000 calc(100% - 5rem), transparent);
+    }
+
+    /* A light grade on the left only, enough to seat the headline. */
+    .cover__veil {
+      background: linear-gradient(
+        to right,
+        rgb(20 16 14 / 0.9) 0%,
+        rgb(20 16 14 / 0.76) 22%,
+        rgb(20 16 14 / 0.46) 38%,
+        rgb(20 16 14 / 0.14) 52%,
+        rgb(20 16 14 / 0) 64%
+      );
+    }
+
+    .cover__grid {
+      /* Not a positioning context here: the side caption measures from the cover's own edge. */
+      position: static;
+      display: grid;
+      align-content: center;
+      min-height: var(--cover-h);
+      padding-top: var(--cover-masthead);
+      padding-bottom: calc(var(--cover-fields) + 1rem);
+    }
+
+    .cover-eyebrow {
+      margin-bottom: 2rem;
+      font-size: 0.75rem;
+    }
+
+    .cover-headline {
+      /* Modest: a ten-letter line stays well clear of the face. */
+      font-size: clamp(3rem, min(5vw, 9.5svh), 4.75rem);
+    }
+
+    .cover__subline {
+      margin-top: 1.75rem;
+    }
+
+    /*
+     * Vertical caption on the right edge of the screen — not of the text
+     * column, which on a wide monitor would put it across the portrait.
+     */
+    .cover__side {
+      position: absolute;
+      top: 50%;
+      right: var(--cover-px);
+      display: block;
+      translate: 0 -50%;
+      writing-mode: vertical-rl;
+      font-size: 0.6875rem;
+      font-weight: 500;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+    }
+
+    /* Fields along the bottom edge, between hairlines. */
+    .cover__fields {
+      position: absolute;
+      inset-inline: 0;
+      bottom: 0;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      width: min(100%, 90rem);
+      height: var(--cover-fields);
+      margin-inline: auto;
+      padding-inline: var(--cover-px);
+      color: var(--color-paper);
+    }
+
+    .cover__fields li {
+      position: relative;
+      display: grid;
+      place-items: center;
+      border-top: 1px solid rgb(244 239 230 / 0.38);
+      font-size: 0.6875rem;
+      font-weight: 500;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+    }
+
+    .cover__fields li + li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 36%;
+      bottom: 36%;
+      width: 1px;
+      background: rgb(244 239 230 / 0.5);
+    }
+  }
+
+  /* ── Intro ── */
+
+  .cover-photo__in {
+    animation: cover-photo-in 1.6s var(--ease-editorial) both;
+  }
+
+  .cover-line {
+    animation: cover-rise 0.9s var(--ease-editorial) var(--d, 0ms) both;
+  }
+
+  .cover-fade {
+    animation: cover-fade 0.8s var(--ease-editorial) var(--d, 0ms) both;
+  }
+
+  /*
+   * The subline is the first thing to go when a phone screen is short (e.g.
+   * 360 × 640). It collapses on `svh` rather than a height media query: svh
+   * stays put while a phone's toolbar slides away, so the line can never pop
+   * in mid-scroll and push the page down.
+   */
+  .cover__subline {
+    max-height: clamp(0px, (100svh - 44rem) * 999, 8rem);
+    margin-top: clamp(0px, (100svh - 44rem) * 999, 1.25rem);
+    overflow: hidden;
+  }
+
+  @media (width >= 64rem) {
+    .cover__subline {
+      max-height: none;
+      margin-top: 1.75rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cover-photo__in,
+    .cover-line,
+    .cover-fade {
+      animation: none;
+    }
+  }
+}
+
+@keyframes cover-rise {
+  from {
+    transform: translateY(110%);
+  }
+}
+
+@keyframes cover-fade {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+@keyframes cover-photo-in {
+  from {
+    opacity: 0;
+    transform: scale(1.06);
+  }
+}

@@ -1,0 +1,55 @@
+/* chrome — masthead wordmark and mobile menu. */
+
+@layer components {
+  /*
+   * The accent copy of the İ, clipped to its dot. The split sits in the gap
+   * between dot and stem (calibrated for Playfair at the small wordmark size).
+   */
+  .wordmark-dot {
+    clip-path: inset(0 0 83% 0);
+  }
+
+  /* Full-screen menu: the paper sheet is drawn down from under the masthead and back up. */
+  .menu-panel[data-state="open"] {
+    animation: menu-open 0.6s var(--ease-turn) both;
+  }
+  .menu-panel[data-state="closed"] {
+    animation: menu-close 0.35s var(--ease-turn) both;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .menu-panel[data-state="open"] {
+      animation: menu-fade 0.15s linear both;
+    }
+    .menu-panel[data-state="closed"] {
+      animation: menu-fade 0.15s linear reverse both;
+    }
+  }
+}
+
+@keyframes menu-open {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@keyframes menu-close {
+  from {
+    clip-path: inset(0 0 0 0);
+  }
+  to {
+    clip-path: inset(0 0 100% 0);
+  }
+}
+
+@keyframes menu-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}

@@ -1,0 +1,90 @@
+/* contact — the brief sheet and the colophon nameplate. */
+
+/*
+ * Brief sheet. The shadcn Sheet is mounted with side="bottom"; these unlayered
+ * rules place it (bottom sheet on phones, right-hand panel from 768px) and give
+ * it the site's slow editorial slide instead of the stock 200ms nudge.
+ */
+.brief-sheet {
+  inset: auto 0 0 0;
+  width: 100%;
+  height: auto;
+  max-height: 92dvh;
+  animation: brief-sheet-rise 0.6s var(--ease-editorial) both;
+}
+.brief-sheet[data-state="closed"] {
+  animation: brief-sheet-sink 0.35s var(--ease-turn) both;
+}
+
+@media (width >= 48rem) {
+  .brief-sheet {
+    inset: 0 0 0 auto;
+    width: min(36rem, 100vw);
+    height: 100dvh;
+    max-height: none;
+    animation-name: brief-sheet-enter;
+  }
+  .brief-sheet[data-state="closed"] {
+    animation-name: brief-sheet-leave;
+  }
+}
+
+/* An ink scrim behind the sheet — no glass blur anywhere on this site. */
+[data-slot="sheet-overlay"]:has(~ .brief-sheet) {
+  background-color: rgb(20 16 14 / 0.55);
+  backdrop-filter: none;
+  animation-duration: 0.35s;
+}
+
+@keyframes brief-sheet-rise {
+  from {
+    transform: translate3d(0, 100%, 0);
+  }
+}
+@keyframes brief-sheet-sink {
+  to {
+    transform: translate3d(0, 100%, 0);
+  }
+}
+@keyframes brief-sheet-enter {
+  from {
+    transform: translate3d(100%, 0, 0);
+  }
+}
+@keyframes brief-sheet-leave {
+  to {
+    transform: translate3d(100%, 0, 0);
+  }
+}
+@keyframes brief-sheet-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .brief-sheet,
+  .brief-sheet[data-state="closed"] {
+    animation: brief-sheet-fade 0.15s linear both;
+  }
+  .brief-sheet[data-state="closed"] {
+    animation-direction: reverse;
+  }
+}
+
+/*
+ * Colophon nameplate: FİDAN fitted to the container width (the parent is an
+ * inline-size container). The box is shorter than the letters, so they run past
+ * it and the footer's own edge crops them at about 60% of the cap height.
+ * --fit and the indent (which cancels the F's side bearing, so its stem sits on
+ * the page margin) are calibrated by eye against Playfair Light.
+ */
+@utility colophon-nameplate {
+  --fit: 41.1;
+  font-size: calc(var(--fit) * 1cqi);
+  line-height: 1;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  text-indent: -0.038em;
+  height: 0.62em;
+}

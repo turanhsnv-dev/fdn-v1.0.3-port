@@ -1,0 +1,96 @@
+/*
+ * Marquee band — the only looping motion on the page.
+ *
+ * The track is two identical halves side by side and slides left by exactly
+ * one half, so the loop has no seam. Speed is constant whatever the content:
+ * the duration is the number of items in a half times a per-item pace.
+ */
+
+@layer components {
+  /* Clips sideways only, so italic descenders and diacritics stay whole. */
+  .marquee__viewport {
+    overflow-x: clip;
+  }
+
+  .marquee__track {
+    --marquee-pace: 3s;
+
+    display: flex;
+    width: max-content;
+    animation: marquee-loop calc(var(--marquee-items, 10) * var(--marquee-pace)) linear
+      infinite;
+  }
+
+  .marquee__list {
+    display: flex;
+    flex: none;
+  }
+
+  .marquee__item {
+    display: flex;
+    align-items: center;
+    white-space: nowrap;
+  }
+
+  /* "The dot", sized off the type so it scales with the band. */
+  .marquee__dot {
+    flex: none;
+    width: 0.17em;
+    height: 0.17em;
+    margin-inline: 0.42em;
+    border-radius: 50%;
+    translate: 0 0.03em;
+  }
+
+  /* Stopped by the toggle, or while something inside the band has focus. */
+  [data-paused] .marquee__track,
+  .marquee__viewport:focus-within .marquee__track {
+    animation-play-state: paused;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .marquee__viewport:hover .marquee__track {
+      animation-play-state: paused;
+    }
+  }
+
+  @media (width >= 48rem) {
+    .marquee__track {
+      --marquee-pace: 4s;
+    }
+  }
+
+  /* Reduced motion: one static line, wrapped and centred, without the copies. */
+  @media (prefers-reduced-motion: reduce) {
+    .marquee__viewport {
+      padding-inline: clamp(1.25rem, 4vw, 4rem);
+    }
+
+    .marquee__track {
+      width: auto;
+      justify-content: center;
+      animation: none;
+    }
+
+    .marquee__list {
+      flex: 0 1 auto;
+      flex-wrap: wrap;
+      justify-content: center;
+      row-gap: 0.2em;
+    }
+
+    .marquee__list[aria-hidden] {
+      display: none;
+    }
+
+    .marquee__item:last-child > .marquee__dot {
+      display: none;
+    }
+  }
+}
+
+@keyframes marquee-loop {
+  to {
+    transform: translateX(-50%);
+  }
+}

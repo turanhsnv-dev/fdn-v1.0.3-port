@@ -1,0 +1,152 @@
+/* work — the darkroom: reel scrub, film strip, and the shared video lightbox (also used by collabs). */
+
+/* ── Film strip: every card the same height, each at its true aspect ── */
+
+@utility film-strip {
+  --strip-h: min(62svh, 480px);
+
+  @media (width >= 48rem) {
+    --strip-h: clamp(390px, 39vw, 568px);
+  }
+}
+
+@utility film-strip-tall {
+  width: calc(var(--strip-h) * 9 / 16);
+}
+
+/* Horizontal films: a portrait crop on phones (so the next card still peeks in), true 16:9 from tablets up. */
+@utility film-strip-wide {
+  width: min(calc(var(--strip-h) * 4 / 5), 80vw);
+
+  @media (width >= 48rem) {
+    width: calc(var(--strip-h) * 16 / 9);
+  }
+}
+
+/* Holds the section's height while a filtered rail fades out and the next fades in. */
+@utility film-strip-stage {
+  min-height: calc(var(--strip-h) + 9.5rem);
+}
+
+/* A full-width rail whose first card still starts on the page grid (same maths as `shell`). */
+@utility rail-bleed {
+  --shell-pad: clamp(1.25rem, 4vw, 4rem);
+  padding-inline: max(var(--shell-pad), calc((100% - 90rem) / 2 + var(--shell-pad)));
+}
+
+@layer components {
+  /* ── Main reel plate ── */
+
+  .reel-track {
+    margin-top: clamp(2.5rem, 6vw, 4rem);
+  }
+  .reel-pin {
+    aspect-ratio: 16 / 9;
+    max-height: 100svh;
+    width: 100%;
+  }
+
+  /*
+   * Desktop with a mouse: the plate pins for 50svh while its clip opens from
+   * an inset card to full bleed. `--reel-inset` (1 → 0) is scrubbed by Motion
+   * in reel-stage.tsx; the slates ride the moving edge with transforms.
+   */
+  @media (width >= 64rem) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .reel-track {
+      height: 150svh;
+      margin-top: 0;
+    }
+    .reel-pin {
+      position: sticky;
+      top: 0;
+      height: 100svh;
+      aspect-ratio: auto;
+      clip-path: inset(
+        calc(var(--reel-inset, 1) * 10%) calc(var(--reel-inset, 1) * 14%)
+      );
+      will-change: clip-path;
+    }
+    .reel-corner-start {
+      transform: translate(
+        calc(var(--reel-inset, 1) * 14vw),
+        calc(var(--reel-inset, 1) * -10svh)
+      );
+    }
+    .reel-corner-end {
+      transform: translate(
+        calc(var(--reel-inset, 1) * -14vw),
+        calc(var(--reel-inset, 1) * -10svh)
+      );
+    }
+  }
+
+  /* ── Video lightbox ── */
+
+  .video-lightbox-frame {
+    --frame-h: max(calc(100svh - 19rem), 60svh);
+    width: min(92vw, calc(var(--frame-h) * 9 / 16));
+    aspect-ratio: 9 / 16;
+  }
+  .video-lightbox-frame[data-aspect="16:9"] {
+    width: min(92vw, calc(var(--frame-h) * 16 / 9));
+    aspect-ratio: 16 / 9;
+  }
+
+  @media (width >= 64rem) {
+    .video-lightbox-frame {
+      --frame-h: min(86svh, calc(100svh - 13rem));
+    }
+    .video-lightbox-frame[data-aspect="16:9"] {
+      --frame-h: calc(100svh - 21rem);
+      width: min(92vw, 80rem, calc(var(--frame-h) * 16 / 9));
+    }
+  }
+
+  .video-lightbox-overlay[data-state="open"] {
+    animation: video-lightbox-in 0.35s var(--ease-turn) both;
+  }
+  .video-lightbox[data-state="open"] .video-lightbox-chrome {
+    animation: video-lightbox-in 0.35s var(--ease-turn) 0.25s both;
+  }
+  /* The frame opens like a shutter — on open and on every next / previous film. */
+  .video-lightbox-shutter {
+    animation: video-lightbox-shutter 0.6s var(--ease-turn) both;
+  }
+  .video-lightbox-overlay[data-state="closed"],
+  .video-lightbox[data-state="closed"] {
+    animation: video-lightbox-out 0.2s var(--ease-turn) both;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .video-lightbox-overlay[data-state="open"],
+    .video-lightbox[data-state="open"] .video-lightbox-chrome,
+    .video-lightbox-shutter {
+      animation: video-lightbox-in 0.15s linear both;
+    }
+    .video-lightbox-overlay[data-state="closed"],
+    .video-lightbox[data-state="closed"] {
+      animation: video-lightbox-out 0.15s linear both;
+    }
+  }
+}
+
+@keyframes video-lightbox-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes video-lightbox-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes video-lightbox-shutter {
+  from {
+    clip-path: inset(50% 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
