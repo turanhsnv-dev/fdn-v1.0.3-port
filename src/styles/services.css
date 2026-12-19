@@ -2,64 +2,58 @@
 
 @layer components {
   /*
-   * Pointer-following plate of the services index. Decorative: it exists only
-   * for a hover-capable mouse with motion allowed. JS moves the outer box with
-   * `transform`; the inner frame unmasks like every other plate on the site.
+   * A service card: bone on paper with a hairline edge. For a hover-capable
+   * mouse, an oxblood sheet rises from the foot and the type turns to ivory —
+   * the card swaps its own surface tokens, so every child follows.
    */
-  .service-follower {
-    display: none;
-    position: fixed;
-    top: 0;
-    left: 0;
-    z-index: 0;
-    width: 15rem;
-    aspect-ratio: 4 / 5;
-    /* Hangs to the right of the pointer, vertically centred on it. */
-    margin: -9.375rem 0 0 2.5rem;
-    pointer-events: none;
-    will-change: transform;
-  }
-
-  .service-follower__frame {
-    position: absolute;
-    inset: 0;
+  .service-card {
+    position: relative;
+    isolation: isolate;
     overflow: hidden;
-    opacity: 0;
-    clip-path: inset(100% 0 0 0);
+    border: 1px solid var(--color-rule);
+    border-radius: 1.125rem;
+    background-color: var(--color-bone);
     transition:
-      clip-path 0.45s var(--ease-turn),
-      opacity 0.2s linear 0.25s;
+      --page-fg 0.5s var(--ease-editorial),
+      --page-soft 0.5s var(--ease-editorial),
+      --page-dot 0.5s var(--ease-editorial),
+      border-color 0.5s var(--ease-editorial);
   }
 
-  .service-follower[data-visible] .service-follower__frame {
-    opacity: 1;
-    clip-path: inset(0 0 0 0);
-    transition:
-      clip-path 0.7s var(--ease-editorial),
-      opacity 0.2s linear;
-  }
-
-  .service-follower__plate {
+  .service-card::before {
+    content: "";
     position: absolute;
     inset: 0;
-    opacity: 0;
-    transition: opacity 0.35s var(--ease-turn);
+    z-index: -1;
+    background-color: var(--color-oxblood);
+    transform: translateY(101%);
+    transition: transform 0.7s var(--ease-editorial);
   }
 
-  .service-follower__plate[data-active] {
-    opacity: 1;
-  }
-
-  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-    .service-follower {
-      display: block;
+  @media (min-width: 48rem) {
+    .service-card {
+      border-radius: 1.5rem;
     }
   }
 
-  /* The shared accordion animates height; open and close instantly instead. */
+  @media (hover: hover) and (pointer: fine) {
+    .service-card:hover {
+      --page-fg: #f4efe6;
+      --page-soft: #e6cfc9;
+      --page-dot: #f4efe6;
+      border-color: var(--color-oxblood);
+      color: var(--page-fg);
+    }
+
+    .service-card:hover::before {
+      transform: none;
+    }
+  }
+
   @media (prefers-reduced-motion: reduce) {
-    .service-accordion [data-slot="accordion-content"] {
-      animation: none;
+    .service-card,
+    .service-card::before {
+      transition: none;
     }
   }
 }

@@ -24,6 +24,8 @@ interface MediaFrameProps {
   sizes?: string;
   /** Only for the one image that is the page's largest paint (the cover). */
   preload?: boolean;
+  /** Image quality (one of the configured `images.qualities`); the cover gets 90 on its own. */
+  quality?: 75 | 90;
   /** Print crop marks outside the corners. */
   marks?: boolean;
   /** Animate the placeholder's light. */
@@ -44,6 +46,7 @@ export function MediaFrame({
   aspect = "4:5",
   sizes = "(min-width: 768px) 50vw, 100vw",
   preload = false,
+  quality,
   marks = false,
   drift = false,
   className,
@@ -67,7 +70,7 @@ export function MediaFrame({
             preload={preload}
             fetchPriority={preload ? "high" : undefined}
             // The cover is shown large: give it the higher of the two configured qualities.
-            quality={preload ? 90 : undefined}
+            quality={quality ?? (preload ? 90 : undefined)}
             className="object-cover"
             style={media.focal ? { objectPosition: media.focal } : undefined}
           />

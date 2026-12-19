@@ -15,7 +15,11 @@ interface BookingProcessProps {
  * "How booking works": a hairline timeline — horizontal from tablet up, a
  * vertical numbered list on phones. The last node is the dot: the shoot.
  */
-export function BookingProcess({ process, lang, className }: BookingProcessProps) {
+export function BookingProcess({
+  process,
+  lang,
+  className,
+}: BookingProcessProps) {
   const { steps } = process;
 
   return (

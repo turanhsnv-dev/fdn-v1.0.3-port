@@ -1,81 +1,176 @@
 "use client";
 
-import { useRef, useState } from "react";
-import { motion, useScroll, useTransform, type MotionStyle } from "motion/react";
+import { useRef, useState, type PointerEvent } from "react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 
-import { PlateReveal } from "@/components/motion";
 import { MediaFrame, PlayDot, Slate } from "@/components/primitives";
-import { MetaLine, VideoLightbox, type VideoEntry, type VideoLabels } from "@/components/video";
+import {
+  MetaLine,
+  PreviewVideo,
+  RoundButton,
+  VideoLightbox,
+  type VideoEntry,
+  type VideoLabels,
+} from "@/components/video";
 import type { Locale } from "@/i18n/config";
+import { cn } from "@/lib/utils";
 
 interface ReelStageProps {
-  entry: VideoEntry;
+  /** The showreel first, then the films. */
+  entries: VideoEntry[];
   lang: Locale;
   labels: VideoLabels;
-  /** Accessible name of the plate: "Showreel-ə bax". */
+  /** Accessible name of the centre frame: "Showreel-ə bax". */
   action: string;
-  /** Bottom-right hint: "Səsli bax". */
+  /** Caption under the title: "Səsli bax". */
   hint: string;
 }
 
-/**
- * The main reel plate. On phones it is a full-bleed 16:9 poster. On desktop
- * (see `.reel-track` in work.css) it pins for half a screen while its clip
- * opens from an inset card to full bleed — the one scrubbed element on the
- * site. Motion only feeds the 1 → 0 progress; CSS decides whether to use it.
- */
-export function ReelStage({ entry, lang, labels, action, hint }: ReelStageProps) {
-  const track = useRef<HTMLDivElement>(null);
-  const [open, setOpen] = useState(false);
+/** Frames further than this from the centre are tucked away. */
+const REACH = 2;
 
-  const { scrollYProgress } = useScroll({
-    target: track,
-    offset: ["start 0.4", "end end"],
-  });
-  const inset = useTransform(scrollYProgress, [0, 0.85], [1, 0]);
+/**
+ * The film carousel, built for vertical film. Five tall frames: the one in the
+ * middle is large and plays; the others are dimmed — tap one, swipe, or use
+ * the arrows to bring it to the middle. The row loops: it never runs out. Positions are CSS (see `.reel-card`).
+ */
+export function ReelStage({
+  entries,
+  lang,
+  labels,
+  action,
+  hint,
+}: ReelStageProps) {
+  const [active, setActive] = useState(0);
+  const [open, setOpen] = useState(false);
+  const drag = useRef<{ x: number; moved: boolean } | null>(null);
+
+  const count = entries.length;
+  const go = (to: number) => setActive(((to % count) + count) % count);
+  const current = entries[active];
+
+  const onPointerDown = (event: PointerEvent) => {
+    drag.current = { x: event.clientX, moved: false };
+  };
+  const onPointerUp = (event: PointerEvent) => {
+    const start = drag.current;
+    drag.current = null;
+    if (!start) return;
+    const dx = event.clientX - start.x;
+    if (Math.abs(dx) > 48) {
+      start.moved = true;
+      go(active + (dx < 0 ? 1 : -1));
+    }
+  };
 
   return (
-    <div id="reel" ref={track} className="reel-track">
-      <motion.div className="reel-pin" style={{ "--reel-inset": inset } as MotionStyle}>
-        <PlateReveal className="size-full">
-          <MediaFrame
-            media={entry.poster}
-            lang={lang}
-            aspect="free"
-            sizes="100vw"
-            drift
-            className="size-full"
-          >
-            {/* Keeps the slates legible over any real poster frame. */}
-            <span
-              aria-hidden
-              className="absolute inset-x-0 bottom-0 h-1/3 bg-linear-to-t from-darkroom/55 to-transparent"
-            />
-            <span aria-hidden className="absolute inset-x-0 bottom-0 h-px bg-rouge" />
-            <button
-              type="button"
-              onClick={() => setOpen(true)}
-              aria-label={`${action} · ${entry.duration}`}
-              className="group/reel absolute inset-0 grid place-items-center -outline-offset-4"
+    <div id="reel" className="reel-feature relative isolate overflow-hidden">
+      <div aria-hidden className="reel-glow absolute inset-0 -z-10">
+        <MediaFrame
+          media={current.poster}
+          lang={lang}
+          aspect="free"
+          sizes="30vw"
+          className="size-full scale-125 blur-3xl saturate-150"
+        />
+      </div>
+
+      <div
+        className="reel-wall"
+        role="group"
+        aria-roledescription="carousel"
+        onPointerDown={onPointerDown}
+        onPointerUp={onPointerUp}
+        onKeyDown={(event) => {
+          if (event.key === "ArrowRight") go(active + 1);
+          if (event.key === "ArrowLeft") go(active - 1);
+        }}
+      >
+        {entries.map((entry, index) => {
+          // Shortest way round the loop, so there are always frames on both sides.
+          const half = Math.floor(count / 2);
+          const offset =
+            ((((index - active) % count) + count + half) % count) - half;
+          const centre = offset === 0;
+          return (
+            <div
+              key={entry.id}
+              className="reel-card"
+              data-o={Math.abs(offset) <= REACH ? offset : "far"}
             >
-              <PlayDot size="lg" tone="ivory" className="fine:group-hover/reel:scale-110" />
-              <MetaLine
-                as="span"
-                parts={entry.slate}
-                className="reel-corner-start absolute bottom-4 left-5 text-paper md:bottom-8 md:left-10"
+              <MediaFrame
+                media={entry.poster}
+                lang={lang}
+                aspect="free"
+                sizes="(min-width: 768px) 30vw, 78vw"
+                className="size-full"
               />
-              <Slate className="reel-corner-end absolute top-4 right-5 text-paper sm:top-auto sm:bottom-4 md:right-10 md:bottom-8">
-                {hint}
-              </Slate>
-            </button>
-          </MediaFrame>
-        </PlateReveal>
-      </motion.div>
+              {entry.preview ? (
+                <PreviewVideo src={entry.preview} active={centre && !open} />
+              ) : null}
+              <span
+                aria-hidden
+                className="absolute inset-x-0 bottom-0 h-1/3 bg-linear-to-t from-darkroom/60 to-transparent"
+              />
+              {centre ? (
+                <span
+                  aria-hidden
+                  className="absolute inset-x-0 bottom-0 h-px bg-rouge"
+                />
+              ) : null}
+              <button
+                type="button"
+                tabIndex={Math.abs(offset) <= REACH ? 0 : -1}
+                onClick={() => {
+                  if (centre) setOpen(true);
+                  else if (!drag.current?.moved) go(index);
+                }}
+                aria-label={
+                  centre ? `${action} · ${entry.duration}` : entry.title
+                }
+                aria-current={centre || undefined}
+                className="group/reel absolute inset-0 grid place-items-end justify-items-center pb-8 -outline-offset-4"
+              >
+                {centre ? (
+                  <PlayDot
+                    size="lg"
+                    tone="ivory"
+                    className="fine:group-hover/reel:scale-110"
+                  />
+                ) : null}
+              </button>
+            </div>
+          );
+        })}
+      </div>
+
+      <div className="shell reel-copy">
+        <div className="reel-controls">
+          <RoundButton label={labels.previous} onClick={() => go(active - 1)}>
+            <ChevronLeft aria-hidden className="size-5" />
+          </RoundButton>
+          <div aria-live="polite" className="min-w-0">
+            <MetaLine as="p" parts={current.slate} className="text-soft" />
+            <p className="mt-3 font-display text-h1 text-balance">
+              {current.title}
+            </p>
+            <Slate as="p" className={cn("mt-3 text-soft")}>
+              {hint} · {current.duration}
+            </Slate>
+          </div>
+          <RoundButton label={labels.next} onClick={() => go(active + 1)}>
+            <ChevronRight aria-hidden className="size-5" />
+          </RoundButton>
+        </div>
+      </div>
 
       <VideoLightbox
-        items={[entry]}
-        index={open ? 0 : null}
-        onIndexChange={(index) => setOpen(index !== null)}
+        items={entries}
+        index={open ? active : null}
+        onIndexChange={(index) => {
+          if (index === null) setOpen(false);
+          else setActive(index);
+        }}
         lang={lang}
         labels={labels}
       />

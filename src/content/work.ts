@@ -10,7 +10,7 @@ import { photo } from "./photos";
  *  – optionally add `preview`: a short, muted, looping mp4 under `/public`.
  */
 
-/** Films are shot either vertical (social) or horizontal (TV / web). */
+/** Fidan's films are all vertical; 16:9 stays supported for later TV / web work. */
 export type VideoAspect = "9:16" | "16:9";
 
 export interface Reel {
@@ -97,7 +97,7 @@ export const work: WorkContent = {
     title: { az: "Showreel", en: "Showreel" },
     year: 2026,
     durationSec: 70,
-    poster: photo(3, "50% 38%"),
+    poster: photo(3, "62% 40%"),
     source: { type: "none" },
   },
 
@@ -111,9 +111,17 @@ export const work: WorkContent = {
       year: 2026,
       role: role.lead,
       aspect: "9:16",
-      durationSec: 30,
-      poster: photo(5, "50% 30%"),
-      source: { type: "none" },
+      durationSec: 34,
+      poster: {
+        kind: "image",
+        src: "/media/videos/v-3-poster.jpg",
+        alt: { az: "Fidan — reklam çarxından kadr", en: "Fidan — still from the ad film" },
+        width: 1080,
+        height: 1920,
+        focal: "50% 30%",
+      },
+      preview: "/media/videos/v-3-preview.mp4",
+      source: { type: "file", src: "/media/videos/v-3.mp4" },
       credits: [
         { label: credit.director, value: "Rejissor 01" },
         { label: credit.production, value: "Studiya 01" },
@@ -127,9 +135,9 @@ export const work: WorkContent = {
       category: "campaign",
       year: 2025,
       role: role.face,
-      aspect: "16:9",
+      aspect: "9:16",
       durationSec: 45,
-      poster: photo(4, "50% 15%"),
+      poster: photo(4, "50% 30%"),
       source: { type: "none" },
       credits: [
         { label: credit.director, value: "Rejissor 02" },
@@ -159,9 +167,9 @@ export const work: WorkContent = {
       category: "commercial",
       year: 2025,
       role: role.lead,
-      aspect: "16:9",
+      aspect: "9:16",
       durationSec: 60,
-      poster: photo(6, "50% 20%"),
+      poster: photo(6, "50% 30%"),
       source: { type: "none" },
       credits: [
         { label: credit.director, value: "Rejissor 03" },
@@ -187,9 +195,9 @@ export const work: WorkContent = {
       category: "content",
       year: 2024,
       role: role.face,
-      aspect: "16:9",
+      aspect: "9:16",
       durationSec: 30,
-      poster: photo(7, "50% 18%"),
+      poster: photo(7, "50% 30%"),
       source: { type: "none" },
       credits: [
         { label: credit.director, value: "Rejissor 02" },

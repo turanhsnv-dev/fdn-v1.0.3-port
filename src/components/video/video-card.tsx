@@ -112,7 +112,7 @@ interface PreviewVideoProps {
 }
 
 /** Muted loop over the poster. It only fades in once frames are really playing. */
-function PreviewVideo({ src, active }: PreviewVideoProps) {
+export function PreviewVideo({ src, active }: PreviewVideoProps) {
   const ref = useRef<HTMLVideoElement>(null);
   const [playing, setPlaying] = useState(false);
 

@@ -35,48 +35,76 @@
 }
 
 @layer components {
-  /* ── Main reel plate ── */
+  /* ── Showreel: five tall frames, the reel large in the middle ── */
 
-  .reel-track {
+  .reel-feature {
     margin-top: clamp(2.5rem, 6vw, 4rem);
+    padding-block: clamp(2.5rem, 6vw, 5rem);
   }
-  .reel-pin {
-    aspect-ratio: 16 / 9;
-    max-height: 100svh;
-    width: 100%;
+  .reel-glow {
+    opacity: 0.3;
+    mask-image: linear-gradient(to bottom, transparent, #000 30%, #000 70%, transparent);
+  }
+  .reel-wall {
+    --reel-h: min(62svh, 30rem);
+    --reel-w: calc(var(--reel-h) * 9 / 16);
+    position: relative;
+    height: var(--reel-h);
+    touch-action: pan-y;
+    /* The outer frames fade out towards the page edges. */
+    mask-image: linear-gradient(to right, transparent, #000 14%, #000 86%, transparent);
+  }
+  /* Every frame is the centre frame's size, parked at the middle; its offset moves and scales it. */
+  .reel-card {
+    --x: 0;
+    --k: 1;
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: var(--reel-w);
+    height: 100%;
+    overflow: hidden;
+    transform: translateX(calc(-50% + var(--x) * var(--reel-w))) scale(var(--k));
+    transition:
+      transform 0.7s var(--ease-editorial),
+      opacity 0.5s var(--ease-turn),
+      filter 0.5s var(--ease-turn);
+    opacity: 0.55;
+    filter: brightness(0.75) saturate(0.75);
+  }
+  .reel-card[data-o="0"] {
+    opacity: 1;
+    filter: none;
+    z-index: 3;
+  }
+  .reel-card[data-o="1"] { --x: 0.97; --k: 0.78; z-index: 2; }
+  .reel-card[data-o="-1"] { --x: -0.97; --k: 0.78; z-index: 2; }
+  .reel-card[data-o="2"] { --x: 1.72; --k: 0.56; z-index: 1; }
+  .reel-card[data-o="-2"] { --x: -1.72; --k: 0.56; z-index: 1; }
+  .reel-card[data-o="far"] {
+    --x: 0;
+    --k: 0.4;
+    opacity: 0;
+    pointer-events: none;
+    z-index: 0;
+  }
+  .reel-copy {
+    margin-top: clamp(1.5rem, 3vw, 2.5rem);
+    text-align: center;
+  }
+  .reel-controls {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(1rem, 4vw, 3rem);
+  }
+  .reel-controls > div {
+    min-width: min(16rem, 52vw);
   }
 
-  /*
-   * Desktop with a mouse: the plate pins for 50svh while its clip opens from
-   * an inset card to full bleed. `--reel-inset` (1 → 0) is scrubbed by Motion
-   * in reel-stage.tsx; the slates ride the moving edge with transforms.
-   */
-  @media (width >= 64rem) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-    .reel-track {
-      height: 150svh;
-      margin-top: 0;
-    }
-    .reel-pin {
-      position: sticky;
-      top: 0;
-      height: 100svh;
-      aspect-ratio: auto;
-      clip-path: inset(
-        calc(var(--reel-inset, 1) * 10%) calc(var(--reel-inset, 1) * 14%)
-      );
-      will-change: clip-path;
-    }
-    .reel-corner-start {
-      transform: translate(
-        calc(var(--reel-inset, 1) * 14vw),
-        calc(var(--reel-inset, 1) * -10svh)
-      );
-    }
-    .reel-corner-end {
-      transform: translate(
-        calc(var(--reel-inset, 1) * -14vw),
-        calc(var(--reel-inset, 1) * -10svh)
-      );
+  @media (width >= 64rem) {
+    .reel-wall {
+      --reel-h: min(64svh, 40rem);
     }
   }
 

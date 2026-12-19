@@ -99,3 +99,15 @@
     clip-path: inset(0);
   }
 }
+
+@layer components {
+  /* Every other column steps down: a quiet rhythm without breaking the grid. */
+  @media (width >= 48rem) {
+    .lookbook-grid {
+      padding-bottom: 3.5rem;
+    }
+    .lookbook-grid > :nth-child(even) {
+      transform: translateY(3.5rem);
+    }
+  }
+}

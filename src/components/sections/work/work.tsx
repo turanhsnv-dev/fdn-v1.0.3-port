@@ -39,7 +39,7 @@ export function Work({ lang }: WorkProps) {
 
       <ReelStage
         lang={lang}
-        entry={reelEntry(lang)}
+        entries={[reelEntry(lang), ...work.works.map((item, index) => toWorkEntry(item, index, lang))]}
         labels={labels}
         action={t(work.reelAction, lang)}
         hint={t(work.reelHint, lang)}

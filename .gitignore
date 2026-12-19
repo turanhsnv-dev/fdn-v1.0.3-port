@@ -39,3 +39,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# raw source videos (too large for GitHub; the site uses public/media/videos)
+/public/media/fidan-videos/

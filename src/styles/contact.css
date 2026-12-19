@@ -71,20 +71,3 @@
     animation-direction: reverse;
   }
 }
-
-/*
- * Colophon nameplate: FİDAN fitted to the container width (the parent is an
- * inline-size container). The box is shorter than the letters, so they run past
- * it and the footer's own edge crops them at about 60% of the cap height.
- * --fit and the indent (which cancels the F's side bearing, so its stem sits on
- * the page margin) are calibrated by eye against Playfair Light.
- */
-@utility colophon-nameplate {
-  --fit: 41.1;
-  font-size: calc(var(--fit) * 1cqi);
-  line-height: 1;
-  letter-spacing: -0.02em;
-  white-space: nowrap;
-  text-indent: -0.038em;
-  height: 0.62em;
-}

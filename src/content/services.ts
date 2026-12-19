@@ -1,9 +1,8 @@
-import type { L, Still } from "./types";
-import { photo } from "./photos";
+import type { L } from "./types";
 
 /**
  * Section 8 — services and how booking works.
- * All copy and the hover plates live here; going live is an edit of this file.
+ * All copy lives here; going live is an edit of this file.
  */
 
 export interface Service {
@@ -14,12 +13,6 @@ export interface Service {
   format: L;
   /** One sentence. */
   description: L;
-  /**
-   * Decorative frame that follows the pointer on desktop; the row's type prints
-   * over it, so keep it light. Replace the placeholder with an `ImageMedia`
-   * object to show a real still.
-   */
-  media: Still;
 }
 
 export interface ProcessStep {
@@ -61,8 +54,6 @@ export const services: ServicesContent = {
         az: "Televiziya və rəqəmsal platformalar üçün reklam çarxlarında əsas və ikinci plan rolları.",
         en: "Lead and supporting roles in commercials for television and digital platforms.",
       },
-      // PLACEHOLDER — swap for a real still from a commercial.
-      media: photo(12, "50% 30%"),
     },
     {
       id: "campaigns",
@@ -75,8 +66,6 @@ export const services: ServicesContent = {
         az: "Kampaniya vizualları, kataloq və lukbuk çəkilişləri — studiyada və ya məkanda.",
         en: "Campaign visuals, catalogue and lookbook shoots — in the studio or on location.",
       },
-      // PLACEHOLDER — swap for a real campaign still.
-      media: photo(5, "50% 30%"),
     },
     {
       id: "creative",
@@ -89,8 +78,6 @@ export const services: ServicesContent = {
         az: "Stilistlər, rejissorlar və yaradıcı komandalarla birgə video və foto layihələri, nümayiş çəkilişləri.",
         en: "Video and photo projects made with stylists, directors and creative teams, including demonstration shoots.",
       },
-      // PLACEHOLDER — swap for a real still from a creative collaboration.
-      media: photo(6, "50% 30%"),
     },
     {
       id: "social",
@@ -100,8 +87,6 @@ export const services: ServicesContent = {
         az: "Sosial şəbəkələr üçün şaquli formatda qısa videolar və brend hesabları üçün kontent.",
         en: "Short vertical videos for social platforms and content for brand accounts.",
       },
-      // PLACEHOLDER — swap for a real frame from social content.
-      media: photo(14, "50% 30%"),
     },
     {
       id: "events",
@@ -114,8 +99,6 @@ export const services: ServicesContent = {
         az: "Təqdimat və tədbirlərdə brendin təmsil olunması, uzunmüddətli səfirlik əməkdaşlıqları.",
         en: "Representing the brand at launches and events, and long-term ambassador partnerships.",
       },
-      // PLACEHOLDER — swap for a real event still.
-      media: photo(4, "50% 40%"),
     },
   ],
 

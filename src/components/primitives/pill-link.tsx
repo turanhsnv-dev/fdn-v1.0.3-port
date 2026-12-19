@@ -14,13 +14,13 @@ interface PillOwnProps {
 }
 
 const base =
-  "group/pill inline-flex shrink-0 items-center justify-center gap-2.5 rounded-full font-sans font-medium whitespace-nowrap transition-[background-color,color,border-color,opacity] duration-350 ease-editorial select-none";
+  "group/pill inline-flex shrink-0 items-center justify-center gap-2.5 rounded-full font-sans font-medium whitespace-nowrap transition-opacity duration-350 ease-editorial select-none";
 
 const variants: Record<PillVariant, string> = {
   /* Inverts against whatever surface it sits on: ink on paper, ivory on oxblood. */
   solid: "bg-fg text-page fine:hover:opacity-85",
   outline:
-    "border border-rule-strong text-fg fine:hover:bg-fg fine:hover:text-page fine:hover:border-fg",
+    "border border-rule-strong text-fg fine:hover:bg-fg fine:hover:text-page fine:hover:border-fg fine:transition-[background-color,color,border-color] fine:duration-350",
 };
 
 const sizes: Record<PillSize, string> = {

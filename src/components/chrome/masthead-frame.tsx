@@ -1,5 +1,6 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 
 import { cn } from "@/lib/utils";
@@ -27,6 +28,8 @@ interface MastheadFrameProps {
 export function MastheadFrame({ homeLabel, children }: MastheadFrameProps) {
   const [solid, setSolid] = useState(false);
   const [hidden, setHidden] = useState(false);
+  // The cover is a new element after a language switch, so watch it again then.
+  const pathname = usePathname();
   // True on the server too: a page is normally opened at its top, on the cover.
   const [onCover, setOnCover] = useState(true);
 
@@ -47,7 +50,7 @@ export function MastheadFrame({ homeLabel, children }: MastheadFrameProps) {
     observer.observe(cover);
 
     return () => observer.disconnect();
-  }, []);
+  }, [pathname]);
 
   useEffect(() => {
     let lastY = window.scrollY;

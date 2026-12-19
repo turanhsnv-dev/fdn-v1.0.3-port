@@ -206,10 +206,26 @@ export interface ColophonContent {
   language: L;
   /** Accessible name of the footer landmark's link group. */
   links: L;
+  sectionsTitle: L;
+  channelsTitle: L;
+  tagline: L;
+  ticker: readonly L[];
 }
 
 export const colophon: ColophonContent = {
   updated: { az: "Son yenilənmə", en: "Last updated" },
   language: { az: "Dil", en: "Language" },
   links: { az: "Keçidlər", en: "Links" },
+  sectionsTitle: { az: "Bölmələr", en: "Sections" },
+  channelsTitle: { az: "Əlaqə", en: "Contact" },
+  tagline: {
+    az: "Hekayənizi birlikdə *canlandıraq.*",
+    en: "Let’s bring your story *to life.*",
+  },
+  ticker: [
+    { az: "Reklam", en: "Commercial" },
+    { az: "Kampaniya", en: "Campaign" },
+    { az: "Kontent", en: "Content" },
+    { az: "Həyat tərzi", en: "Lifestyle" },
+  ],
 };

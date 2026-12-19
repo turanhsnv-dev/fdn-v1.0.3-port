@@ -63,7 +63,7 @@ export function reelEntry(lang: Locale): VideoEntry {
     byline: null,
     meta: parts.slice(1),
     slate: parts,
-    aspect: "16:9",
+    aspect: "9:16",
     duration: formatDuration(reel.durationSec),
     poster: reel.poster,
     source: reel.source,

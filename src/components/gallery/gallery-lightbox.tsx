@@ -16,6 +16,7 @@ import { MediaFrame, PillButton, Slate } from "@/components/primitives";
 import type { Aspect } from "@/content/types";
 import type { Locale } from "@/i18n/config";
 import { pad2 } from "@/lib/format";
+import { cn } from "@/lib/utils";
 
 import type { GalleryItem, GalleryLabels } from "./gallery";
 
@@ -31,8 +32,8 @@ interface GalleryLightboxProps {
 }
 
 /**
- * The light counterpart of the video lightbox: a solid bone sheet with one
- * enlarged frame, its print credit and a counter. Radix supplies the focus
+ * The photo viewer: a dark room with the frame shown whole at its own ratio,
+ * its blurred light spread behind it, a counter and a strip of thumbnails. Radix supplies the focus
  * trap, Esc and scroll lock; Embla supplies swipe.
  */
 export function GalleryLightbox({
@@ -51,9 +52,9 @@ export function GalleryLightbox({
       }}
     >
       <Dialog.Portal>
-        <Dialog.Overlay className="gallery-overlay fixed inset-0 z-50 bg-bone" />
+        <Dialog.Overlay className="gallery-overlay fixed inset-0 z-50 bg-darkroom" />
         <Dialog.Content
-          data-surface="bone"
+          data-surface="darkroom"
           data-lenis-prevent
           aria-describedby={undefined}
           onCloseAutoFocus={(event) => {
@@ -78,9 +79,10 @@ export function GalleryLightbox({
 const roundButton =
   "grid size-12 shrink-0 place-items-center rounded-full border border-rule-strong text-fg transition-colors duration-350 ease-editorial fine:hover:border-fg fine:hover:bg-fg fine:hover:text-page";
 
-/** "4:5" → 0.8, for sizing a frame to fit the stage in both directions. */
-function ratioOf(aspect: Aspect): number {
-  const [width, height] = aspect.split(":").map(Number);
+/** The frame's own ratio — the real photo's when there is one — for fitting it to the stage. */
+function ratioOf(item: GalleryItem): number {
+  if (item.media.kind === "image") return item.media.width / item.media.height;
+  const [width, height] = (item.aspect satisfies Aspect).split(":").map(Number);
   return width / height;
 }
 
@@ -91,10 +93,19 @@ interface LightboxStageProps {
   startIndex: number;
 }
 
-function LightboxStage({ items, labels, lang, startIndex }: LightboxStageProps) {
+function LightboxStage({
+  items,
+  labels,
+  lang,
+  startIndex,
+}: LightboxStageProps) {
   const reducedMotion = useReducedMotion();
   const [selected, setSelected] = useState(startIndex);
-  const [viewportRef, embla] = useEmblaCarousel({ startIndex, loop: true, duration: 20 });
+  const [viewportRef, embla] = useEmblaCarousel({
+    startIndex,
+    loop: true,
+    duration: 20,
+  });
 
   useEffect(() => {
     if (!embla) return;
@@ -122,8 +133,24 @@ function LightboxStage({ items, labels, lang, startIndex }: LightboxStageProps) 
   };
 
   return (
-    <div className="flex h-dvh flex-col" onKeyDown={onKeyDown}>
-      <header className="gallery-chrome shell flex h-16 shrink-0 items-center justify-between gap-4 md:h-24">
+    <div
+      className="relative isolate flex h-dvh flex-col overflow-hidden"
+      onKeyDown={onKeyDown}
+    >
+      {/* The photo's own colour, spread wide and soft behind it. */}
+      <div
+        aria-hidden
+        className="gallery-glow absolute inset-0 -z-10 opacity-40"
+      >
+        <MediaFrame
+          media={items[selected].media}
+          lang={lang}
+          aspect="free"
+          sizes="30vw"
+          className="size-full scale-125 blur-3xl saturate-150"
+        />
+      </div>
+      <header className="gallery-chrome shell flex h-16 shrink-0 items-center justify-between gap-4 md:h-20">
         <p
           aria-live="polite"
           aria-atomic
@@ -158,18 +185,30 @@ function LightboxStage({ items, labels, lang, startIndex }: LightboxStageProps) 
               className="grid h-full min-w-0 shrink-0 grow-0 basis-full place-items-center px-[clamp(1.75rem,4vw,4rem)] py-5 [container-type:size]"
             >
               {/*
-                As large as the stage allows in both directions at the frame's
-                own ratio, leaving room for the credit line beneath it.
+                As large as the stage allows in both directions, at the
+                photo's own ratio, with only a slim credit line beneath it.
               */}
               <figure
-                className="w-[min(100cqw,calc((100cqh-var(--credit))*var(--ratio)))] [--credit:3.5rem]"
-                style={{ "--ratio": ratioOf(item.aspect) } as CSSProperties}
+                className="w-[min(100cqw,calc((100cqh-var(--credit))*var(--ratio)))] [--credit:2.75rem]"
+                style={{ "--ratio": ratioOf(item) } as CSSProperties}
               >
-                <MediaFrame media={item.media} lang={lang} aspect={item.aspect} sizes="100vw" marks>
-                  {item.overlay}
-                </MediaFrame>
-                <figcaption className="h-(--credit) pt-5">
-                  <Slate>{item.caption}</Slate>
+                <div
+                  className="relative overflow-hidden rounded-[3px] shadow-[0_30px_80px_-20px_rgb(0_0_0/0.6)]"
+                  style={{ aspectRatio: ratioOf(item) }}
+                >
+                  <MediaFrame
+                    media={item.media}
+                    lang={lang}
+                    aspect="free"
+                    sizes="100vw"
+                    quality={90}
+                    className="size-full"
+                  >
+                    {item.overlay}
+                  </MediaFrame>
+                </div>
+                <figcaption className="flex h-(--credit) items-end justify-center pb-1 text-center">
+                  <Slate className="text-soft">{item.caption}</Slate>
                 </figcaption>
               </figure>
             </div>
@@ -177,16 +216,57 @@ function LightboxStage({ items, labels, lang, startIndex }: LightboxStageProps) 
         </div>
       </div>
 
-      <footer className="gallery-chrome shell flex min-h-20 shrink-0 items-center justify-between gap-6 pt-2 pb-[max(1rem,env(safe-area-inset-bottom))] md:min-h-24">
-        <Dialog.Title className="font-mono text-label text-soft uppercase">
+      <footer className="gallery-chrome shell flex min-h-20 shrink-0 items-center justify-between gap-6 pt-2 pb-[max(1rem,env(safe-area-inset-bottom))] md:min-h-20">
+        <Dialog.Title className="font-mono text-label text-soft uppercase max-md:flex-1">
           {labels.title}
         </Dialog.Title>
         {hasSiblings ? (
+          <div
+            className="hidden min-w-0 flex-1 justify-center gap-2 md:flex"
+            role="tablist"
+          >
+            {items.map((item, index) => (
+              <button
+                key={item.id}
+                type="button"
+                role="tab"
+                aria-selected={index === selected}
+                aria-label={`${index + 1} / ${total}`}
+                onClick={() => embla?.scrollTo(index, Boolean(reducedMotion))}
+                className={cn(
+                  "relative h-14 w-11 shrink-0 overflow-hidden rounded-[2px] outline-none transition-[opacity,transform] duration-350 ease-editorial focus-visible:ring-2 focus-visible:ring-dot",
+                  index === selected
+                    ? "scale-105 opacity-100"
+                    : "opacity-45 hover:opacity-80",
+                )}
+              >
+                <MediaFrame
+                  media={item.media}
+                  lang={lang}
+                  aspect="free"
+                  sizes="6vw"
+                  className="size-full"
+                />
+              </button>
+            ))}
+          </div>
+        ) : null}
+        {hasSiblings ? (
           <div className="flex shrink-0 gap-3">
-            <button type="button" aria-label={labels.previous} className={roundButton} onClick={previous}>
+            <button
+              type="button"
+              aria-label={labels.previous}
+              className={roundButton}
+              onClick={previous}
+            >
               <ArrowLeft aria-hidden strokeWidth={1.25} className="size-5" />
             </button>
-            <button type="button" aria-label={labels.next} className={roundButton} onClick={next}>
+            <button
+              type="button"
+              aria-label={labels.next}
+              className={roundButton}
+              onClick={next}
+            >
               <ArrowRight aria-hidden strokeWidth={1.25} className="size-5" />
             </button>
           </div>

@@ -54,3 +54,19 @@
     }
   }
 }
+
+@layer components {
+  .portrait-seal {
+    animation: portrait-seal-turn 28s linear infinite;
+  }
+  @keyframes portrait-seal-turn {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .portrait-seal {
+      animation: none;
+    }
+  }
+}
